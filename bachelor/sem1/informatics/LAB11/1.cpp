@@ -23,16 +23,18 @@ struct List // Создание однонаправленного списка
     List() { head = nullptr; }
     ~List() { clear(); }
 
-    void print();                           // Вывод в консоль
-    void pushFront(int value);              // Вставка в начало
-    void pushBack(int value);               // Вставка в конец
-    void insertInd(int ind, int value);     // Вставка по индексу    
-    void insertAfter(int ind, int value);   // Вставка после индекса
-    void insertBefore(int ind, int value);  // Вставка перед индексом
-    void insertKIND(int ind, int k);        // Вставка K элементов 
-    void deleteKIND(int ind, int k);        // Удаление K элементов
-    void sort();                            // Сортировка
-    void clear();                           // Удаление списка
+    void print();                                // Вывод в консоль
+    void pushFront(int value);                   // Вставка в начало
+    void pushBack(int value);                    // Вставка в конец
+    void insertInd(int ind, int value);          // Вставка по индексу    
+    void insertAfter(int ind, int value);        // Вставка после индекса
+    void insertBefore(int ind, int value);       // Вставка перед индексом
+    void insertBeforeVal(int target, int value); // Вставка перед значением
+    void insertAfterVal(int target, int value);  // Вставка после значения
+    void insertKIND(int ind, int k);             // Вставка K элементов 
+    void deleteKIND(int ind, int k);             // Удаление K элементов
+    void sort();                                 // Сортировка
+    void clear();                                // Удаление списка
 };
 
 void List::print() // Вывод в консоль
@@ -108,6 +110,37 @@ void List::insertBefore(int ind, int value) // Вставка перед инд�
     if (ind < 0 || head == nullptr) return;
     insertInd(ind, value);
 }
+void List::insertBeforeVal(int target, int value) // Вставка перед элементом с заданным значением
+{
+    if (head == nullptr) return;
+    if (head->data == target)
+    {
+        pushFront(value);
+        return;
+    }
+    Node* current = head;
+    while (current->next != nullptr && current->next->data != target)
+        current = current->next;
+
+    if (current->next == nullptr) return; // Значение не найдено
+
+    Node* newNode = new Node(value);
+    newNode->next = current->next;
+    current->next = newNode;
+}
+
+void List::insertAfterVal(int target, int value) // Вставка после элемента с заданным значением
+{
+    Node* current = head;
+    while (current != nullptr && current->data != target)
+        current = current->next;
+
+    if (current == nullptr) return; // Значение не найдено
+
+    Node* newNode = new Node(value);
+    newNode->next = current->next;
+    current->next = newNode;
+}
 
 void List::insertKIND(int ind, int k) // Вставка K элементов
 {
@@ -125,7 +158,6 @@ void List::insertKIND(int ind, int k) // Вставка K элементов
         }
         return;
     }
-
     Node* current = head;
     for (int i = 0; i < ind && current != nullptr; i++)
         current = current->next;
@@ -169,13 +201,44 @@ void List::deleteKIND(int ind, int k) // Удаление K элементов
     }
 }
 
-void List::sort() // Сортировка
+void List::sort() // Сортировка вставками с пошаговым выводом
 {
-    for (Node* i = head; i != nullptr; i = i->next)
-        for (Node* j = i->next; j != nullptr; j = j->next)
-            if (i->data > j->data)
-                swap(i->data, j->data);
+    if (head == nullptr || head->next == nullptr) return;
+
+    Node* sorted = nullptr;
+    Node* current = head;
+    int step = 1;
+
+    while (current != nullptr)
+    {
+        Node* next = current->next;
+
+        if (sorted == nullptr || sorted->data >= current->data)
+        {
+            current->next = sorted;
+            sorted = current;
+        }
+        else
+        {
+            Node* temp = sorted;
+            while (temp->next != nullptr && temp->next->data < current->data)
+                temp = temp->next;
+
+            current->next = temp->next;
+            temp->next = current;
+        }
+
+        cout << "Шаг " << step++ << " (отсортированная часть): ";
+        for (Node* t = sorted; t != nullptr; t = t->next)
+            cout << t->data << ' ';
+        cout << endl;
+
+        current = next;
+    }
+    head = sorted;
 }
+
+
 
 void List::clear() // Удаление списка
 {
@@ -216,16 +279,18 @@ struct List2 // Создание двунаправленного списка
 
     ~List2() { clear2(); }
 
-    void print2();                          // Вывод в консоль
-    void pushFront2(int value);             // Вставка в начало
-    void pushBack2(int value);              // Вставка в конец
-    void insertInd2(int ind, int value);    // Вставка по индексу
-    void insertAfter2(int ind, int value);  // Вставка после индекса
-    void insertBefore2(int ind, int value); // Вставка перед индексом
-    void insertKIND2(int ind, int k);       // Вставка K элементов
-    void deleteKIND2(int ind, int k);       // Удаление K элементов
-    void sort2();                           // Сортировка списка
-    void clear2();                          // Удаление списка    
+    void print2();                                // Вывод в консоль
+    void pushFront2(int value);                   // Вставка в начало
+    void pushBack2(int value);                    // Вставка в конец
+    void insertInd2(int ind, int value);          // Вставка по индексу
+    void insertAfter2(int ind, int value);        // Вставка после индекса
+    void insertBefore2(int ind, int value);       // Вставка перед индексом
+    void insertBeforeVal2(int target, int value); // Вставка перед значением
+    void insertAfterVal2(int target, int value);  // Вставка после значения
+    void insertKIND2(int ind, int k);             // Вставка K элементов
+    void deleteKIND2(int ind, int k);             // Удаление K элементов
+    void sort2();                                 // Сортировка списка
+    void clear2();                                // Удаление списка    
 };
 
 void List2::print2() // Вывод в консоль
@@ -256,7 +321,7 @@ void List2::pushFront2(int value)  // Вставка в начало
     head->prev = newNode;
     head = newNode;
 }
- 
+
 void List2::pushBack2(int value) // Вставка в конец  
 {
     Node2* newNode = new Node2(value);
@@ -290,7 +355,6 @@ void List2::insertInd2(int ind, int value) // Вставка по индексу
         pushBack2(value);
         return;
     }
-
     Node2* newNode = new Node2(value);
     newNode->next = current;
     newNode->prev = current->prev;
@@ -323,6 +387,47 @@ void List2::insertBefore2(int ind, int value) // Вставка перед ин�
     if (ind < 0 || head == nullptr) return;
     insertInd2(ind, value);
 }
+void List2::insertBeforeVal2(int target, int value) // Вставка перед элементом с заданным значением
+{
+    if (head == nullptr) return;
+    if (head->data == target)
+    {
+        pushFront2(value);
+        return;
+    }
+    Node2* current = head;
+    while (current != nullptr && current->data != target)
+        current = current->next;
+
+    if (current == nullptr) return; // Значение не найдено
+
+    Node2* newNode = new Node2(value);
+    newNode->next = current;
+    newNode->prev = current->prev;
+    current->prev->next = newNode;
+    current->prev = newNode;
+}
+
+void List2::insertAfterVal2(int target, int value) // Вставка после элемента с заданным значением
+{
+    Node2* current = head;
+    while (current != nullptr && current->data != target)
+        current = current->next;
+
+    if (current == nullptr) return; // Значение не найдено
+
+    Node2* newNode = new Node2(value);
+    newNode->next = current->next;
+    newNode->prev = current;
+
+    if (current->next != nullptr)
+        current->next->prev = newNode;
+    else
+        tail = newNode;
+
+    current->next = newNode;
+}
+
 
 void List2::insertKIND2(int ind, int k) // Вставка K элементов 
 {
@@ -394,13 +499,53 @@ void List2::deleteKIND2(int ind, int k) // Удаление К элементо�
     }
 }
 
-void List2::sort2() // Сортировка списка
+void List2::sort2() // Сортировка вставками с пошаговым выводом
 {
-    for (Node2* i = head; i != nullptr; i = i->next)
-        for (Node2* j = i->next; j != nullptr; j = j->next)
-            if (i->data > j->data)
-                swap(i->data, j->data);
+    if (head == nullptr || head->next == nullptr) return;
+
+    Node2* sorted = nullptr;
+    Node2* current = head;
+    int step = 1;
+
+    while (current != nullptr)
+    {
+        Node2* next = current->next;
+        current->prev = current->next = nullptr;
+
+        if (sorted == nullptr || sorted->data >= current->data)
+        {
+            current->next = sorted;
+            if (sorted != nullptr) sorted->prev = current;
+            sorted = current;
+        }
+        else
+        {
+            Node2* temp = sorted;
+            while (temp->next != nullptr && temp->next->data < current->data)
+                temp = temp->next;
+
+            current->next = temp->next;
+            if (temp->next != nullptr)
+                temp->next->prev = current;
+            temp->next = current;
+            current->prev = temp;
+        }
+
+        cout << "Шаг " << step++ << " (отсортированная часть): ";
+        for (Node2* t = sorted; t != nullptr; t = t->next)
+            cout << t->data << ' ';
+        cout << endl;
+
+        current = next;
+    }
+
+    head = sorted;
+    tail = head;
+    while (tail != nullptr && tail->next != nullptr)
+        tail = tail->next;
 }
+
+
 
 void List2::clear2() // Удаление списка
 {
@@ -413,7 +558,7 @@ void List2::clear2() // Удаление списка
     tail = nullptr;
 }
 
-    
+
 
 int main()
 {
@@ -421,8 +566,8 @@ int main()
     SetConsoleOutputCP(1251);
 
     List mylist;
-    int n, value, ind, k;
-    
+    int n, value, ind, k, target;
+
     cout << "\n===== ОДНОСВЯЗНЫЙ СПИСОК =====\n";
     cout << "Количество элементов: ";
     cin >> n;
@@ -462,6 +607,17 @@ int main()
     mylist.insertAfter(ind, value);
     mylist.print();
 
+    cout << "\nВставка перед значением. Значение элемента и новое значение: ";
+    cin >> target >> value;
+    mylist.insertBeforeVal(target, value);
+    mylist.print();
+
+    cout << "\nВставка после значения. Значение элемента и новое значение: ";
+    cin >> target >> value;
+    mylist.insertAfterVal(target, value);
+    mylist.print();
+
+
     cout << "\nДобавление K элементов. Индекс и K: ";
     cin >> ind >> k;
     mylist.insertKIND(ind, k);
@@ -485,7 +641,6 @@ int main()
     cout << "Количество элементов: ";
     cin >> n;
     List2 mylist2;
-    
 
 
     for (int i = 0; i < n; i++)
@@ -523,6 +678,16 @@ int main()
     mylist2.insertAfter2(ind, value);
     mylist2.print2();
 
+    cout << "\nВставка перед значением. Значение элемента и новое значение: ";
+    cin >> target >> value;
+    mylist2.insertBeforeVal2(target, value);
+    mylist2.print2();
+
+    cout << "\nВставка после значения. Значение элемента и новое значение: ";
+    cin >> target >> value;
+    mylist2.insertAfterVal2(target, value);
+    mylist2.print2();
+
     cout << "\nДобавление K элементов. Индекс и K: ";
     cin >> ind >> k;
     mylist2.insertKIND2(ind, k);
@@ -541,6 +706,5 @@ int main()
     cout << "После очистки: ";
     mylist2.print2();
 
-    cout << "\nПрограмма завершена." << endl;
     return 0;
 }
