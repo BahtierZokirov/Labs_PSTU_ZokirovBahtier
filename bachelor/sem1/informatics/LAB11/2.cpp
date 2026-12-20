@@ -115,7 +115,7 @@ void PushBack(Stack& MyStack, int data)
 	}
 }
 
-void InsertInd(Stack& MyStack,int ind,int data)
+void InsertInd(Stack& MyStack, int ind, int data)
 {
 	if (ind < 0 || ind > MyStack.size) return;
 
@@ -128,7 +128,7 @@ void InsertInd(Stack& MyStack,int ind,int data)
 		Pop(MyStack);
 	}
 	Push(MyStack, data);
-	while(!IsEmpty(tempStack))
+	while (!IsEmpty(tempStack))
 	{
 		Push(MyStack, Top(tempStack));
 		Pop(tempStack);
@@ -155,8 +155,66 @@ void InsertAfter(Stack& MyStack, int ind, int data)
 }
 void InsertBefore(Stack& MyStack, int ind, int data)
 {
-	InsertInd(MyStack, ind,data);
+	InsertInd(MyStack, ind, data);
 }
+void InsertBeforeVal(Stack& MyStack, int target, int data)
+{
+	if (IsEmpty(MyStack)) return;
+
+	Stack tempStack;
+	SetStack(tempStack);
+
+	// Перекладываем элементы во временный стек, пока не встретим target на вершине
+	while (!IsEmpty(MyStack) && Top(MyStack) != target)
+	{
+		Push(tempStack, Top(MyStack));
+		Pop(MyStack);
+	}
+
+	// Если элемент найден (стек не опустел), кладем новое значение перед ним
+	if (!IsEmpty(MyStack))
+	{
+		Push(MyStack, data);
+	}
+
+	// Возвращаем всё обратно
+	while (!IsEmpty(tempStack))
+	{
+		Push(MyStack, Top(tempStack));
+		Pop(tempStack);
+	}
+}
+
+void InsertAfterVal(Stack& MyStack, int target, int data)
+{
+	if (IsEmpty(MyStack)) return;
+
+	Stack tempStack;
+	SetStack(tempStack);
+
+	// Перекладываем элементы, пока не найдем target
+	while (!IsEmpty(MyStack) && Top(MyStack) != target)
+	{
+		Push(tempStack, Top(MyStack));
+		Pop(MyStack);
+	}
+
+	// Если элемент найден, сначала перекладываем сам target, а потом кладем новое значение
+	if (!IsEmpty(MyStack))
+	{
+		Push(tempStack, Top(MyStack));
+		Pop(MyStack);
+		Push(MyStack, data);
+	}
+
+	// Возвращаем всё обратно
+	while (!IsEmpty(tempStack))
+	{
+		Push(MyStack, Top(tempStack));
+		Pop(tempStack);
+	}
+}
+
 
 void InsertKIND(Stack& MyStack, int ind, int k)
 {
@@ -215,6 +273,7 @@ void Sort(Stack& MyStack)
 {
 	Stack tempStack;
 	SetStack(tempStack);
+	int step = 1;
 
 	while (!IsEmpty(MyStack))
 	{
@@ -228,14 +287,33 @@ void Sort(Stack& MyStack)
 		}
 
 		Push(tempStack, value);
+
+		// Вывод отсортированной части (tempStack) по правилам LIFO
+		cout << "Шаг " << step++ << " (отсортированная часть): ";
+		Stack printStack;
+		SetStack(printStack);
+		while (!IsEmpty(tempStack))
+		{
+			Push(printStack, Top(tempStack));
+			Pop(tempStack);
+		}
+		while (!IsEmpty(printStack))
+		{
+			cout << Top(printStack) << ' ';
+			Push(tempStack, Top(printStack));
+			Pop(printStack);
+		}
+		cout << endl;
 	}
 
+	// Перекладываем отсортированный стек обратно в MyStack
 	while (!IsEmpty(tempStack))
 	{
 		Push(MyStack, Top(tempStack));
 		Pop(tempStack);
 	}
 }
+
 
 int main()
 {
@@ -245,7 +323,7 @@ int main()
 	Stack MyStack;
 	SetStack(MyStack);
 
-	int n, value, ind, k;
+	int n, value, ind, k, target;
 
 	cout << "===== РАБОТА СО СТЕКОМ =====" << endl;
 
@@ -296,6 +374,23 @@ int main()
 	cin >> value;
 	InsertBefore(MyStack, ind, value);
 	Show(MyStack);
+
+	cout << "\n6.1. Вставка перед значением (InsertBeforeVal)" << endl;
+	cout << "Введите значение элемента: ";
+	cin >> target;
+	cout << "Введите новое значение: ";
+	cin >> value;
+	InsertBeforeVal(MyStack, target, value);
+	Show(MyStack);
+
+	cout << "\n6.2. Вставка после значения (InsertAfterVal)" << endl;
+	cout << "Введите значение элемента: ";
+	cin >> target;
+	cout << "Введите новое значение: ";
+	cin >> value;
+	InsertAfterVal(MyStack, target, value);
+	Show(MyStack);
+
 
 	cout << "\n7. Вставка K элементов (InsertKIND)" << endl;
 	cout << "Введите индекс: ";
