@@ -1,13 +1,11 @@
-
 #include <iostream>
 #include <windows.h>
-#include <string>
 
 using namespace std;
 
 struct Node
 {
-    string key;
+    int key;
     Node* next = nullptr;
 };
 
@@ -19,19 +17,21 @@ struct Queue
 };
 
 bool QueueIsEmpty(Queue* queue);
-void PushBack(Queue* queue, string str);
-void PushFront(Queue* queue, string str);
+void PushBack(Queue* queue, int val);
+void PushFront(Queue* queue, int val);
 void Pop(Queue* queue);
 Queue* CreateQueue(int size);
 void ShowQueue(Queue* queue);
-void InsertInd(Queue* queue, int ind, string key);
-void InsertAfter(Queue* queue, int ind, string key);
-void InsertBefore(Queue* queue, int ind, string key);
+void InsertInd(Queue* queue, int ind, int key);
+void InsertAfter(Queue* queue, int ind, int key);
+void InsertBefore(Queue* queue, int ind, int key);
+void InsertBeforeVal(Queue* queue, int target, int key);
+void InsertAfterVal(Queue* queue, int target, int key);
 void InsertKIND(Queue* queue, int ind, int k);
 void DeleteKIND(Queue* queue, int ind, int k);
-void RemoveElement(Queue* queue, string k);
+void RemoveElement(Queue* queue, int k);
 void AddElements(Queue* queue, int count, int number);
-void Sort(Queue* queue, bool vozr);
+void Sort(Queue* queue);
 void ClearQueue(Queue* queue);
 
 // Проверка очереди на пустоту
@@ -41,10 +41,10 @@ bool QueueIsEmpty(Queue* queue)
 }
 
 // Добавление элемента в конец очереди
-void PushBack(Queue* queue, string str)
+void PushBack(Queue* queue, int val)
 {
     Node* new_node = new Node;
-    new_node->key = str;
+    new_node->key = val;
 
     if (QueueIsEmpty(queue))
     {
@@ -77,11 +77,11 @@ void Pop(Queue* queue)
 }
 
 // Добавление элемента в начало через операции очереди
-void PushFront(Queue* queue, string str)
+void PushFront(Queue* queue, int val)
 {
     int old_size = queue->size;
 
-    PushBack(queue, str);
+    PushBack(queue, val);
 
     for (int i = 0; i < old_size; i++)
     {
@@ -94,21 +94,21 @@ void PushFront(Queue* queue, string str)
 Queue* CreateQueue(int size)
 {
     Queue* queue = new Queue;
-    string str;
+    int val;
 
-    cout << "Введите ключи элементов:" << endl;
+    cout << "Введите элементы:" << endl;
 
     for (int i = 1; i <= size; i++)
     {
         cout << i << ": ";
-        cin >> str;
-        PushBack(queue, str);
+        cin >> val;
+        PushBack(queue, val);
     }
 
     return queue;
 }
 
-// Вывод очереди
+// Вывод очереди строго по правилам FIFO
 void ShowQueue(Queue* queue)
 {
     if (QueueIsEmpty(queue))
@@ -117,19 +117,21 @@ void ShowQueue(Queue* queue)
         return;
     }
 
-    Node* current = queue->head;
+    int count = queue->size;
 
-    while (current != nullptr)
+    for (int i = 0; i < count; i++)
     {
-        cout << current->key << " ";
-        current = current->next;
+        int val = queue->head->key;
+        cout << val << " ";
+        PushBack(queue, val);
+        Pop(queue);
     }
 
     cout << endl;
 }
 
 // Вставка элемента по индексу
-void InsertInd(Queue* queue, int ind, string key)
+void InsertInd(Queue* queue, int ind, int key)
 {
     int old_size = queue->size;
 
@@ -152,7 +154,7 @@ void InsertInd(Queue* queue, int ind, string key)
 }
 
 // Вставка элемента после заданного индекса
-void InsertAfter(Queue* queue, int ind, string key)
+void InsertAfter(Queue* queue, int ind, int key)
 {
     if (ind < 0 || ind >= queue->size)
         return;
@@ -161,12 +163,50 @@ void InsertAfter(Queue* queue, int ind, string key)
 }
 
 // Вставка элемента перед заданным индексом
-void InsertBefore(Queue* queue, int ind, string key)
+void InsertBefore(Queue* queue, int ind, int key)
 {
     if (ind < 0 || ind >= queue->size)
         return;
 
     InsertInd(queue, ind, key);
+}
+
+// Вставка элемента перед заданным значением по правилам FIFO
+void InsertBeforeVal(Queue* queue, int target, int key)
+{
+    int old_size = queue->size;
+    bool inserted = false;
+
+    for (int i = 0; i < old_size; i++)
+    {
+        if (!inserted && queue->head->key == target)
+        {
+            PushBack(queue, key);
+            inserted = true;
+        }
+        PushBack(queue, queue->head->key);
+        Pop(queue);
+    }
+}
+
+// Вставка элемента после заданного значения по правилам FIFO
+void InsertAfterVal(Queue* queue, int target, int key)
+{
+    int old_size = queue->size;
+    bool inserted = false;
+
+    for (int i = 0; i < old_size; i++)
+    {
+        int current_key = queue->head->key;
+        PushBack(queue, current_key);
+        Pop(queue);
+
+        if (!inserted && current_key == target)
+        {
+            PushBack(queue, key);
+            inserted = true;
+        }
+    }
 }
 
 // Добавление K элементов начиная с индекса
@@ -175,11 +215,11 @@ void InsertKIND(Queue* queue, int ind, int k)
     if (ind < 0 || ind > queue->size || k <= 0)
         return;
 
-    string key;
+    int key;
 
     for (int i = 0; i < k; i++)
     {
-        cout << "Введите ключ: ";
+        cout << "Введите элемент: ";
         cin >> key;
 
         InsertInd(queue, ind + i, key);
@@ -215,8 +255,8 @@ void DeleteKIND(Queue* queue, int ind, int k)
     }
 }
 
-// Удаление элементов с заданным ключом
-void RemoveElement(Queue* queue, string k)
+// Удаление элементов с заданным значением
+void RemoveElement(Queue* queue, int k)
 {
     if (QueueIsEmpty(queue))
     {
@@ -238,7 +278,7 @@ void RemoveElement(Queue* queue, string k)
     }
 }
 
-// Добавление нескольких элементов перед заданным номером
+// Добавление нескольких элементов перед заданным номером (нумерация с 1)
 void AddElements(Queue* queue, int count, int number)
 {
     if (number < 1 || number > queue->size + 1 || count <= 0)
@@ -247,22 +287,22 @@ void AddElements(Queue* queue, int count, int number)
     InsertKIND(queue, number - 1, count);
 }
 
-// Сортировка методом вставки
-void Sort(Queue* queue, bool vozr)
+// Сортировка методом вставки с пошаговым выводом (по возрастанию)
+void Sort(Queue* queue)
 {
     Queue sorted;
+    int step = 1;
 
     while (!QueueIsEmpty(queue))
     {
-        string key = queue->head->key;
+        int key = queue->head->key;
         Pop(queue);
 
         int sorted_size = sorted.size;
         int ind = 0;
         while (ind < sorted_size)
         {
-            if ((vozr && key < sorted.head->key) ||
-                (!vozr && key > sorted.head->key))
+            if (key < sorted.head->key)
                 break;
 
             PushBack(&sorted, sorted.head->key);
@@ -275,6 +315,9 @@ void Sort(Queue* queue, bool vozr)
             Pop(&sorted);
         }
         InsertInd(&sorted, ind, key);
+
+        cout << "Шаг " << step++ << " (отсортированная часть): ";
+        ShowQueue(&sorted);
     }
     while (!QueueIsEmpty(&sorted))
     {
@@ -290,14 +333,12 @@ void ClearQueue(Queue* queue)
         Pop(queue);
 }
 
-
 int main()
 {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 
-    int n, ind, k;
-    string key;
+    int n, ind, k, key, target;
 
     cout << "Введите количество элементов: ";
     cin >> n;
@@ -308,13 +349,13 @@ int main()
     ShowQueue(queue);
 
     cout << "\nДобавление в начало:" << endl;
-    cout << "Введите ключ: ";
+    cout << "Введите значение: ";
     cin >> key;
     PushFront(queue, key);
     ShowQueue(queue);
 
     cout << "\nДобавление в конец:" << endl;
-    cout << "Введите ключ: ";
+    cout << "Введите значение: ";
     cin >> key;
     PushBack(queue, key);
     ShowQueue(queue);
@@ -322,7 +363,7 @@ int main()
     cout << "\nДобавление по индексу:" << endl;
     cout << "Введите индекс: ";
     cin >> ind;
-    cout << "Введите ключ: ";
+    cout << "Введите значение: ";
     cin >> key;
     InsertInd(queue, ind, key);
     ShowQueue(queue);
@@ -330,7 +371,7 @@ int main()
     cout << "\nДобавление после индекса:" << endl;
     cout << "Введите индекс: ";
     cin >> ind;
-    cout << "Введите ключ: ";
+    cout << "Введите значение: ";
     cin >> key;
     InsertAfter(queue, ind, key);
     ShowQueue(queue);
@@ -338,9 +379,25 @@ int main()
     cout << "\nДобавление перед индексом:" << endl;
     cout << "Введите индекс: ";
     cin >> ind;
-    cout << "Введите ключ: ";
+    cout << "Введите значение: ";
     cin >> key;
     InsertBefore(queue, ind, key);
+    ShowQueue(queue);
+
+    cout << "\nДобавление перед значением:" << endl;
+    cout << "Введите значение элемента: ";
+    cin >> target;
+    cout << "Введите новое значение: ";
+    cin >> key;
+    InsertBeforeVal(queue, target, key);
+    ShowQueue(queue);
+
+    cout << "\nДобавление после значения:" << endl;
+    cout << "Введите значение элемента: ";
+    cin >> target;
+    cout << "Введите новое значение: ";
+    cin >> key;
+    InsertAfterVal(queue, target, key);
     ShowQueue(queue);
 
     cout << "\nДобавление K элементов:" << endl;
@@ -367,18 +424,14 @@ int main()
     DeleteKIND(queue, ind, k);
     ShowQueue(queue);
 
-    cout << "\nУдаление элементов с заданным ключом:" << endl;
-    cout << "Введите ключ: ";
+    cout << "\nУдаление элементов с заданным значением:" << endl;
+    cout << "Введите значение: ";
     cin >> key;
     RemoveElement(queue, key);
     ShowQueue(queue);
 
     cout << "\nСортировка по возрастанию:" << endl;
-    Sort(queue, true);
-    ShowQueue(queue);
-
-    cout << "\nСортировка по убыванию:" << endl;
-    Sort(queue, false);
+    Sort(queue);
     ShowQueue(queue);
 
     cout << "\nУдаление всей очереди:" << endl;
